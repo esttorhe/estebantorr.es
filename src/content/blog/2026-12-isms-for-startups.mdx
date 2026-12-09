@@ -1,0 +1,92 @@
+---
+title: 'An ISMS for startups: ISO 27001, SOC 2 and the engineering workflow'
+date: 2026-12-08T12:00:00Z
+tags:
+  - security
+  - compliance
+  - iso-27001
+  - soc-2
+  - engineering
+category: Leadership
+description: 'What an information security management system looks like at a startup, how ISO 27001 and SOC 2 change the way engineers ship, and how to choose between the two.'
+---
+
+An information security management system (ISMS) for a startup does three things: it decides which controls apply, it gives each control an owner, and it keeps evidence that the controls actually run. Done well, it lives inside the way engineers already ship software. It adds a few review points and leaves records behind; it is not a separate project that wakes up once a year before the audit.
+
+The standard to measure that against is ISO/IEC 27001:2022. SOC 2 asks for much of the same work and reports on it differently.
+
+I help with this at Peec AI: writing the security policies, implementing the commitments they make, and setting up the processes that keep them true. What follows is the shape of that work as I see it from the engineering side.
+
+## The principles, as an operating practice
+
+ISO/IEC 27001:2022 boils down to a handful of management principles:
+
+- **A defined scope.** Which systems, teams and data the ISMS covers. Everything else follows from this, so it's worth getting right before writing a single policy.
+- **Risk-based controls.** You assess risks, then pick controls to treat them. Annex A lists 93 controls across four themes (organisational, people, physical, technological). You don't implement all 93 because they exist; you justify which ones apply and why.
+- **Documented responsibilities.** Every control has someone who owns it. "Engineering" is not an owner.
+- **Regular review.** The system is checked, measured and improved on a schedule.
+
+Treat those as how the team operates, not as an audit exercise. The difference shows up the week before the auditor arrives: either the evidence is already there, or someone is reconstructing six months of history from Slack.
+
+## Let the delivery pipeline produce the evidence
+
+A lot of what an auditor wants to see is already a side effect of decent engineering practice, as long as it's enforced and leaves a record:
+
+- **Change management.** Pull requests with required reviews, protected branches and CI checks that must pass. The PR history *is* the change log.
+- **Vulnerability management.** Dependency and code scanning in CI, with findings tracked to a fix and a date.
+- **Code quality.** Static analysis with enforced checks, not advisory ones nobody reads.
+- **Access control.** Access granted through groups, reviewed on a schedule, and removed when someone leaves.
+
+## What actually changes for engineers
+
+Day to day, ISO 27001 changes three things: control ownership, evidence collection and review points. Engineers end up owning some controls, producing evidence for them, and taking part in periodic reviews (access reviews, risk reviews, incident retros).
+
+How much extra overhead that is depends on two numbers: how many controls apply to your scope, and how much of the evidence is automated. If the pipeline produces most of it, the overhead is small. If someone has to screenshot dashboards every quarter, it isn't.
+
+## Getting ready for SOC 2
+
+SOC 2 preparation is a scoped exercise. The starting steps:
+
+1. **Define the system in scope.** The product, the infrastructure it runs on, and the people and processes around it.
+2. **Pick the Trust Services Criteria.** Security is always in. Availability, processing integrity, confidentiality and privacy are added when they matter to your customers.
+3. **Document the policies and controls** that meet those criteria.
+4. **Collect evidence that the controls operate.**
+
+A **Type I** report looks at whether the controls are designed properly at a point in time. A **Type II** report looks at whether they operated over a period, so it needs months of evidence, not a good week.
+
+It helps to split the paperwork into two piles. The first is what the audit itself rests on: the system description, the policies, and the controls mapped to the criteria you picked. That list varies with scope and criteria, so confirm it against the AICPA criteria and with your auditor. The second pile is the records that prove the controls ran: access review sign-offs, change records, vulnerability tickets and when they were closed, onboarding and offboarding checklists. The first pile you write once and keep current. The second one either builds itself out of your tooling, or someone spends the week before the audit assembling it.
+
+If the team is remote, a few controls need more thought than the templates suggest. With no office, there's no badge reader and no IT desk handing out laptops. You need to decide how laptops are managed and encrypted, how access is granted and pulled when someone leaves, and how reviews happen when nobody shares a room.
+
+Technical readiness usually comes down to the same four areas: access control, logging, change management, and how vulnerabilities are tracked and fixed. Name the specific gaps in your own stack before estimating anything. The timeline depends on scope, on how much evidence already exists and on team size, so plan it per organisation; anyone quoting you a number before looking at your stack is guessing.
+
+## ISO 27001 or SOC 2?
+
+They are different kinds of assurance:
+
+- **ISO 27001** is a **certification** of your management system against a standard, issued by an accredited certification body.
+- **SOC 2** is an **attestation report** on your controls against the Trust Services Criteria, issued by a CPA firm for a defined system and period.
+
+Getting ready for ISO 27001 follows a fairly predictable order. You agree the scope and who runs the ISMS. You assess the risks to what's in scope. You pick controls to treat them and write those choices down, with reasons, in a statement of applicability. You write the policies those controls need and name an owner for each. Then you run the controls for a while, do an internal audit and a management review, fix what they find, and only then book the certification body. Most of the effort sits in the "run the controls for a while" step, which is why it pays to have the pipeline doing the work.
+
+Neither is automatically the right choice. It depends on what your customers ask for, which markets you sell into, and how your company operates. As a rough heuristic, SOC 2 comes up more with US customers, ISO 27001 more with European and international ones, but the procurement questionnaires in your inbox are a better signal than any heuristic. Plenty of companies end up doing both, and the controls overlap enough that the second one costs much less than the first.
+
+Whichever you pick, check the current ISO/IEC 27001:2022 text and the current SOC 2 criteria directly. Both change over time, and secondhand summaries (this post included) go stale.
+
+## Questions
+
+### What's the difference between SOC 2 and ISO 27001?
+
+ISO 27001 ends in a certification of an information security management system. SOC 2 ends in an attestation report on the controls of a defined system. The scope, the kind of assurance and the ongoing work differ, so compare them against what your customers actually require.
+
+### What documentation do I need to pass a SOC 2 audit?
+
+It depends on the system in scope and the criteria you select. Confirm the list against the AICPA criteria and with your auditor before you start writing documents.
+
+### How do I check what's currently required?
+
+Go to the source: the ISO/IEC 27001:2022 text from [ISO](https://www.iso.org/standard/27001) and the SOC 2 criteria from the AICPA. Then ask the certification body or CPA firm you plan to use how they apply to your scope. Blog posts, this one included, are a starting point, not the reference.
+
+### Can you help with this?
+
+Yes, a little. Alongside my role at Peec AI I take on a few outside engagements, including SOC 2 and ISO 27001 groundwork: scoping, policies, controls and the processes behind them. The audit itself is done by an independent auditor or certification body; I don't certify anyone. Details are on the [services page](/services/).
