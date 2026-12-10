@@ -150,6 +150,14 @@ const posthogEnabled = import.meta.env.PROD && Boolean(posthogKey);
       )
     }
 
+    {
+      /* Peec pixel: records what AI agents do on the page. Events post to the
+         Worker's /api/peec-pixel route (src/worker/peecPixel.ts), which adds the
+         secret key, user agent and IP before forwarding them to Peec. */
+    }
+    <script is:inline src="https://pixel.peec.ai/agent.js" data-endpoint="/api/peec-pixel" async
+    ></script>
+
     <slot name="head" />
   </head>
   <body class="page-shell">
