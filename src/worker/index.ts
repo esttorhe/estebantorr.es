@@ -1,5 +1,5 @@
 // ABOUTME: Site Worker for estebantorr.es: serves the static build, hands agents the Markdown version, and reports AI-crawler hits to Peec.
-// ABOUTME: Routing logic lives in agentMarkdown.ts, logging in crawlLog.ts; logging fails open and runs after the response.
+// ABOUTME: Routing logic lives in agentMarkdown.ts, logging in crawlLog.ts, the pixel relay in peecPixel.ts; Peec calls fail open.
 
 import {
   isAiCrawler,
@@ -17,6 +17,7 @@ import {
 } from './agentMarkdown';
 import { isIndexedPage } from '../lib/indexedPages';
 import { legacyRedirect } from './redirects';
+import { isPixelRequest, pixelForwardInit, PEEC_PIXEL_EVENTS_URL } from './peecPixel';
 
 interface Env {
   ASSETS: { fetch(request: Request): Promise<Response> };
@@ -24,6 +25,8 @@ interface Env {
   PEEC_API_KEY?: string;
   /** The x-org-id value from the same setup screen. Secret. */
   PEEC_ORG_ID?: string;
+  /** Peec pixel key for the agent-journey pixel. Secret. */
+  PEEC_PIXEL_KEY?: string;
 }
 
 interface ExecutionContext {
@@ -62,7 +65,27 @@ async function serveMarkdown(
   return new Response(asset.body, { status: 200, headers: markdownHeaders(pageUrl, contentType) });
 }
 
+/** Forwards one pixel event to Peec. Always answers 204 so the page never sees an error. */
+async function relayPixel(request: Request, env: Env): Promise<Response> {
+  if (!env.PEEC_PIXEL_KEY) return new Response(null, { status: 204 });
+  try {
+    const init = pixelForwardInit(request, await request.text(), env.PEEC_PIXEL_KEY);
+    const peecResponse = await fetch(PEEC_PIXEL_EVENTS_URL, {
+      ...init,
+      signal: AbortSignal.timeout(10_000),
+    });
+    // Log the status only; the request carries the pixel key.
+    if (!peecResponse.ok) console.error(`Peec pixel rejected: ${peecResponse.status}`);
+  } catch (error) {
+    console.error(`Peec pixel failed: ${String(error)}`);
+  }
+  return new Response(null, { status: 204 });
+}
+
 async function serve(request: Request, env: Env): Promise<Response> {
+  if (isPixelRequest(request.method, new URL(request.url).pathname)) {
+    return relayPixel(request, env);
+  }
   if (request.method !== 'GET' && request.method !== 'HEAD') return env.ASSETS.fetch(request);
 
   const { pathname } = new URL(request.url);
